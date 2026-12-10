@@ -32,6 +32,7 @@ Rails.application.routes.draw do
       post "interests/:id/decline", to: "interests#decline"
 
       post "reports", to: "reports#create"
+      resources :support_tickets, only: %i[index create]
 
       get "shortlists", to: "shortlists#index"
       post "shortlists", to: "shortlists#create"
@@ -76,6 +77,7 @@ Rails.application.routes.draw do
         get "dashboard", to: "dashboard#show"
         resources :users, only: %i[index show]
         resources :digilocker_sessions, only: %i[index]
+        resources :support_tickets, only: %i[index update]
       end
     end
   end
