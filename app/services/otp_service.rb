@@ -12,11 +12,19 @@ class OtpService
   end
 
   RESEND_COOLDOWN = 30.seconds
+  TEST_CODE = "123456"
 
   class << self
-    def mock_mode?
-      # Default to hardcoded OTP ("123456") until MSG91 SMS integration is wired up.
-      ENV.fetch("OTP_MOCK", "true") == "true"
+    # Hardcoded OTP is only accepted for phone numbers listed in OTP_TEST_PHONES
+    # (comma-separated). Every other number needs real SMS delivery (MSG91, not wired yet).
+    def test_phone?(phone)
+      return false if phone.blank?
+
+      ENV.fetch("OTP_TEST_PHONES", "")
+         .split(",")
+         .map { |p| User.normalize_phone_value(p.strip) }
+         .reject(&:blank?)
+         .include?(phone)
     end
 
     def send_otp(phone:, purpose:)
@@ -32,31 +40,36 @@ class OtpService
         raise Error.new("No account found with this phone number", code: "phone_not_found", status: :not_found)
       end
 
+      # SMS is not integrated yet: only allowlisted test numbers can get a code.
+      unless test_phone?(normalized)
+        raise Error.new(
+          "SMS delivery is not set up yet. Please try again later.",
+          code: "sms_unavailable",
+          status: :service_unavailable
+        )
+      end
+
       recent = OtpVerification.active_for(normalized, purpose).first
-      if recent.present? && recent.created_at > RESEND_COOLDOWN.ago && !mock_mode?
+      if recent.present? && recent.created_at > RESEND_COOLDOWN.ago
         wait = (RESEND_COOLDOWN - (Time.current - recent.created_at)).ceil
         raise Error.new("Please wait #{wait}s before requesting another code", code: "rate_limited", status: :too_many_requests)
       end
 
-      code = generate_code
-      record = OtpVerification.create!(
+      code = TEST_CODE
+      OtpVerification.create!(
         phone: normalized,
         purpose: purpose,
         code_digest: digest(normalized, purpose, code),
         expires_at: OtpVerification::OTP_TTL.from_now
       )
 
-      deliver_sms(normalized, code, purpose)
-
-      payload = {
+      {
         message: "OTP sent",
         phone: normalized,
         purpose: purpose,
         expires_in: OtpVerification::OTP_TTL.to_i,
         resend_in: RESEND_COOLDOWN.to_i
       }
-      payload[:mock_code] = code if mock_mode?
-      payload
     end
 
     def verify_otp(phone:, purpose:, code:)
@@ -116,19 +129,9 @@ class OtpService
 
     private
 
-    def generate_code
-      return ENV.fetch("OTP_MOCK_CODE", "123456") if mock_mode?
-
-      format("%06d", SecureRandom.random_number(1_000_000))
-    end
-
     def digest(phone, purpose, code)
       secret = Rails.application.secret_key_base
       Digest::SHA256.hexdigest("#{secret}:#{phone}:#{purpose}:#{code}")
-    end
-
-    def deliver_sms(phone, code, purpose)
-      Rails.logger.info("[OtpService] purpose=#{purpose} phone=#{phone} code=#{mock_mode? ? code : '******'}")
     end
   end
 end
