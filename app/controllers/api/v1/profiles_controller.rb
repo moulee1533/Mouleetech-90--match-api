@@ -127,11 +127,10 @@ module Api
         upsert_step(
           association: :partner_preference,
           permitted: partner_params,
-          next_step: "digilocker",
+          next_step: "done",
           complete_check: ->(r) { r.complete_for_step? },
           after_success: lambda {
-            current_user.update!(profile_completed: true, signup_step: "digilocker")
-            current_user.sync_signup_step_after_digilocker!
+            current_user.update!(profile_completed: true, signup_step: "done")
           }
         )
       end

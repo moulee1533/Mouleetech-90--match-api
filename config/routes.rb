@@ -11,6 +11,9 @@ Rails.application.routes.draw do
       post "auth/login", to: "auth#login"
       post "auth/logout", to: "auth#logout"
       get  "auth/me", to: "auth#me"
+      post "auth/otp/send", to: "auth#otp_send"
+      post "auth/otp/verify", to: "auth#otp_verify"
+      post "auth/password/reset", to: "auth#password_reset"
 
       get "digilocker/authorize", to: "digilocker#authorize"
       get "digilocker/callback", to: "digilocker#callback"

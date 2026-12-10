@@ -82,7 +82,7 @@ class User < ApplicationRecord
   end
 
   def onboarding_required?
-    !(profile_completed? && digilocker_verified?)
+    !profile_completed?
   end
 
   def advance_signup_step!(step)
