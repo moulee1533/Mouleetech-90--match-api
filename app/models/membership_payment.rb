@@ -1,7 +1,7 @@
 class MembershipPayment < ApplicationRecord
   belongs_to :user
 
-  STATUSES = %w[created paid failed].freeze
+  STATUSES = %w[created paid failed cancelled].freeze
 
   validates :plan_code, :currency, presence: true
   validates :amount_paise, numericality: { only_integer: true, greater_than: 0 }

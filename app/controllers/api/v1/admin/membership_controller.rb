@@ -34,6 +34,12 @@ module Api
           }
         end
 
+        def cancel_payment
+          payment = MembershipPayment.includes(:user).find(params[:id])
+          payment.update!(status: "cancelled", expires_at: Time.current)
+          render json: { payment: serialize_payment(payment), message: "Membership cancelled" }
+        end
+
         private
 
         def config_params

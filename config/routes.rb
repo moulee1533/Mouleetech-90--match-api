@@ -88,6 +88,7 @@ Rails.application.routes.draw do
         get "membership/config", to: "membership#show_config"
         put "membership/config", to: "membership#update_config"
         get "membership/payments", to: "membership#payments"
+        post "membership/payments/:id/cancel", to: "membership#cancel_payment"
       end
     end
   end
