@@ -34,8 +34,8 @@ Rails.application.routes.draw do
       post "reports", to: "reports#create"
       resources :support_tickets, only: %i[index create]
 
-      get "membership/config", to: "membership#config"
-      get "membership/status", to: "membership#status"
+      get "membership/config", to: "membership#show_config"
+      get "membership/status", to: "membership#show_status"
       post "payments/razorpay/order", to: "razorpay_payments#create_order"
       post "payments/razorpay/verify", to: "razorpay_payments#verify"
 

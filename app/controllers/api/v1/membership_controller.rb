@@ -1,13 +1,13 @@
 module Api
   module V1
     class MembershipController < ApplicationController
-      before_action :authenticate_user!, only: %i[status]
+      before_action :authenticate_user!, only: %i[show_status]
 
-      def config
+      def show_config
         render json: { config: MembershipConfig.current.as_api_json }
       end
 
-      def status
+      def show_status
         payment = MembershipPayment.latest_active_for(current_user.id)
         if payment
           render json: {
