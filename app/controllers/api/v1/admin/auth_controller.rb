@@ -35,6 +35,33 @@ module Api
           current_staff.rotate_jti!
           render json: { message: "Logged out" }
         end
+
+        def change_password
+          authenticate_staff!
+          return if performed?
+
+          current_password = params[:current_password].to_s
+          new_password = params[:new_password].to_s
+          confirmation = params[:new_password_confirmation].to_s
+
+          unless current_staff.authenticate(current_password)
+            return render json: { error: "Current password is incorrect" }, status: :unprocessable_content
+          end
+
+          if new_password.length < 8
+            return render json: { error: "New password must be at least 8 characters" }, status: :unprocessable_content
+          end
+
+          if new_password != confirmation
+            return render json: { error: "New password and confirmation do not match" }, status: :unprocessable_content
+          end
+
+          if current_staff.update(password: new_password, password_confirmation: confirmation)
+            render json: { message: "Password updated successfully" }
+          else
+            render json: { error: current_staff.errors.full_messages.join(", ") }, status: :unprocessable_content
+          end
+        end
       end
     end
   end

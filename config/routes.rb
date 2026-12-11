@@ -78,6 +78,7 @@ Rails.application.routes.draw do
         post "auth/login", to: "auth#login"
         post "auth/logout", to: "auth#logout"
         get  "auth/me", to: "auth#me"
+        put  "auth/password", to: "auth#change_password"
 
         get "dashboard", to: "dashboard#show"
         resources :users, only: %i[index show]
