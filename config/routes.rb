@@ -34,6 +34,11 @@ Rails.application.routes.draw do
       post "reports", to: "reports#create"
       resources :support_tickets, only: %i[index create]
 
+      get "membership/config", to: "membership#config"
+      get "membership/status", to: "membership#status"
+      post "payments/razorpay/order", to: "razorpay_payments#create_order"
+      post "payments/razorpay/verify", to: "razorpay_payments#verify"
+
       get "shortlists", to: "shortlists#index"
       post "shortlists", to: "shortlists#create"
       delete "shortlists/:target_user_id", to: "shortlists#destroy"
@@ -78,6 +83,10 @@ Rails.application.routes.draw do
         resources :users, only: %i[index show]
         resources :digilocker_sessions, only: %i[index]
         resources :support_tickets, only: %i[index update]
+
+        get "membership/config", to: "membership#show_config"
+        put "membership/config", to: "membership#update_config"
+        get "membership/payments", to: "membership#payments"
       end
     end
   end
